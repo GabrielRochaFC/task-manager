@@ -2,6 +2,7 @@ import { prisma } from "@/database/prisma";
 import { AppError } from "@/utils/AppError";
 import { Request, Response } from "express";
 import z from "zod";
+import { hash } from "bcrypt";
 
 export class UsersController {
   async create(req: Request, res: Response) {
@@ -12,6 +13,8 @@ export class UsersController {
     });
 
     const { name, email, password } = bodySchema.parse(req.body);
+
+    const hashedPassword = await hash(password, 8);
 
     const userExists = await prisma.user.findFirst({
       where: { email },
@@ -25,10 +28,12 @@ export class UsersController {
       data: {
         name,
         email,
-        password,
+        password: hashedPassword,
       },
     });
 
-    return res.status(201).json(user);
+    const { password: _, ...userWithoutPassword } = user;
+
+    return res.status(201).json(userWithoutPassword);
   }
 }
