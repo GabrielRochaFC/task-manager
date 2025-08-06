@@ -20,4 +20,10 @@ export class TeamsController {
 
     return res.status(201).json(team);
   }
+
+  // get all teams
+  async index(req: Request, res: Response) {
+    const teams = await prisma.team.findMany();
+    return res.status(200).json(teams);
+  }
 }
